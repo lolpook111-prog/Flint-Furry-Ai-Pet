@@ -1,7 +1,7 @@
 ![Flint — your AI desktop companion](docs/images/flint.png)
 
 <p align="center">
-  <a href="README.md">Русский</a> · <b>English</b>　 | 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.0">Windows EXE · 1.0</a>　 · 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip">Source · ZIP</a>
+  <a href="README.md">Русский</a> · <b>English</b>　 | 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.1">Windows EXE · 1.1</a>　 · 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip">Source · ZIP</a>
 </p>
 
 **Flint** is an animated tanuki who lives on your Windows desktop. He walks around, naps and sometimes starts a conversation. Click him to open a chat, ask for help with a file or start a story in a separate roleplay chat.
@@ -12,8 +12,8 @@ For AI replies, connect a local model through **Ollama** or **LM Studio**, or us
 
 | Version | How to run it |
 | --- | --- |
-| [Windows release 1.0](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.0) | Download `main.exe` under **Assets** and run it. |
-| [Current source from main](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip) | For wardrobe previews, interface languages, themes and advanced roleplay memory, follow the steps below. |
+| [Windows release 1.1](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.1) | Download `Flint-1.1-Windows-x64.exe` under **Assets** and run it. |
+| [Current source from main](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip) | To run Flint from source, follow the steps below. |
 
 ### Run from source
 
