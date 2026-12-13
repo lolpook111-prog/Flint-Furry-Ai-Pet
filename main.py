@@ -15,6 +15,7 @@ import appearance as ap
 from appearance import tr
 import config
 import brain
+from updater import UpdateCheck
 from pet import OUTFITS, PetWidget, tanuki_icon
 from ui import ChatWindow, SettingsDialog, Wardrobe, WelcomeDialog, AppearanceDialog
 
@@ -183,7 +184,7 @@ class Pinger(QObject):
         cid = self.app.cfg.get("ping_chat", "assistant")
         if cid not in self.app.sessions:
             cid = "assistant"
-        if cid in self.app.workers:
+        if cid in self.app.workers or QApplication.activeModalWidget():
             return
         self.reschedule()
         self.app.ping(cid)
@@ -298,6 +299,8 @@ class App(QObject):
         self.presence.render()
 
         self.pet.show()
+        if sys.platform == "win32":
+            self.update_check = UpdateCheck(self)
         QTimer.singleShot(600, lambda: self.pet.say(tr("Привет! Я Flint 🍃 Кликни по мне!"), 5000))
         if not self.cfg["api_key"] and "localhost" not in self.cfg["api_base"]:
             QTimer.singleShot(1200, self.open_settings)

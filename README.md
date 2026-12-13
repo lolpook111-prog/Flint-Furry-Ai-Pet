@@ -1,7 +1,7 @@
 ![Flint — виртуальный тануки на рабочем столе](docs/images/flint.png)
 
 <p align="center">
-  <b>Русский</b> · <a href="README.en.md">English</a>　 | 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.1">Windows EXE · 1.1</a>　 · 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip">Исходники · ZIP</a>
+  <b>Русский</b> · <a href="README.en.md">English</a>　 | 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.2">Windows EXE · 1.2</a>　 · 　<a href="https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip">Исходники · ZIP</a>
 </p>
 
 **Flint** — анимированный питомец для Windows. Он гуляет по рабочему столу, засыпает и иногда пишет первым. Щёлкните по нему, чтобы открыть чат. Можно попросить Flint разобрать файл или вместе придумать историю в отдельном РП-чате.
@@ -12,8 +12,10 @@
 
 | Версия | Что делать |
 | --- | --- |
-| [Готовая сборка 1.1](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.1) | В разделе **Assets** скачайте `Flint-1.1-Windows-x64.exe` и запустите его. |
+| [Готовая сборка 1.2](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/releases/tag/1.2) | В разделе **Assets** скачайте `Flint.exe` и запустите его. |
 | [Текущая версия из main](https://github.com/lolpook111-prog/Flint-Furry-Ai-Pet/archive/refs/heads/main.zip) | Чтобы запустить Flint из исходников, следуйте инструкции ниже. |
+
+При запуске Flint проверяет стабильные релизы на GitHub. Выберите **Установить актуальную версию**, чтобы скачать обновление и перезапустить приложение, или **Нет, спасибо**, чтобы отложить до следующего запуска.
 
 ### Запуск из исходников
 
