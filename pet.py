@@ -1,4 +1,5 @@
-"""Питомец Flint: чиби-тануки со сменной одеждой и анимацией «взяли на руки»."""
+"""Питомец Flint: чиби-тануки на двух лапах. Рисуется кодом или берётся из папки sprites."""
+import appearance as ap
 import math
 import random
 from pathlib import Path
@@ -10,22 +11,7 @@ from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QApplication
 
 W, H = 140, 170
 SPRITES_DIR = Path(__file__).resolve().parent / "sprites"
-STATES = ("idle", "walk", "sit", "sleep", "think", "talk", "happy", "held")
-
-# ключ: (название в настройках, описание для РП-чата)
-OUTFITS = {
-    "classic": ("👘 Классическое кимоно",
-                "короткое оранжевое кимоно с тёмным воротником и белым верёвочным поясом"),
-    "maid": ("🎀 Костюм горничной",
-             "чёрное платье горничной с пышной юбкой, белый фартук с оборками, красный бантик, "
-             "белый кружевной ободок на голове и белые чулки"),
-    "underwear": ("🩲 Трусы и чулки",
-                  "только голубые трусы в сердечки и полосатые бело-розовые чулки, больше ничего"),
-    "hoodie": ("🧥 Худи и джинсы",
-               "зелёная толстовка с капюшоном и карманом-кенгуру, синие джинсы"),
-    "pajama": ("🌙 Пижама",
-               "синяя пижама в белый горошек и ночной колпак с помпоном"),
-}
+STATES = ("idle", "walk", "sit", "sleep", "think", "talk", "happy")
 
 TAN = QColor("#e9b87c")
 TAN_LIGHT = QColor("#f6d3a1")
@@ -41,6 +27,7 @@ KIMONO_DARK = QColor("#d8913a")
 COLLAR = QColor("#2e2622")
 TONGUE = QColor("#ef7f8f")
 MOUTH = QColor("#5a2328")
+
 MAID = QColor("#2a2430")
 BOW = QColor("#d8435f")
 BRIEFS = QColor("#7ec8e3")
@@ -53,6 +40,9 @@ IDLE_LINES = ["*зевает*", "*нюхает курсор*", "Может, че
               "*поправляет белую чёлку*", "Тут уютно у тебя на рабочем столе",
               "*распушает полосатый хвост*", "*разглядывает свои коготки*"]
 PAT_LINES = ["*довольно жмурится* ♥", "Ещё! Ещё! ♥", "*мурчит по-тануковски*", "Хе-хе, щекотно!"]
+
+
+# ---------------------------------------------------------------- части тела
 HELD_LINES = ["Эй! Поставь меня! 😳", "*болтает лапками в воздухе*", "Высоко-о-о!",
               "*прижимает уши* Только не урони!", "Куда мы летим?!"]
 LAND_LINES = ["*приземляется на лапки* Та-дам!", "Уфф… *отряхивается*", "*пошатывается* Голова кружится…"]
@@ -60,13 +50,29 @@ DRESS_LINES = ["*переодевается* Ну как я тебе? ✨", "*к
                "Новый образ! *смущённо виляет хвостом*"]
 
 
-# ---------------------------------------------------------------- части тела
 def _ell(p, cx, cy, rx, ry, color, rot=0.0):
     p.save()
     p.translate(cx, cy)
     p.rotate(rot)
     p.setBrush(color)
     p.drawEllipse(QRectF(-rx, -ry, rx * 2, ry * 2))
+    p.restore()
+
+
+def _tail(p, angle):
+    """Большой полосатый хвост с белым кончиком."""
+    p.save()
+    p.translate(56, 134)
+    p.rotate(angle)
+    path = QPainterPath()
+    path.addEllipse(QRectF(-52, -17, 56, 34))
+    p.setClipPath(path)
+    p.fillPath(path, TAN_LIGHT)
+    p.setBrush(BROWN)
+    for x in (-18, -34):
+        p.drawRect(QRectF(x, -20, 9, 40))
+    p.setBrush(WHITE)
+    p.drawRect(QRectF(-56, -20, 12, 40))
     p.restore()
 
 
@@ -84,22 +90,6 @@ def _leg_style(outfit):
         "hoodie": (JEANS, None),
         "pajama": (PAJAMA, None),
     }.get(outfit, (BROWN_DARK, None))
-
-
-def _tail(p, angle):
-    p.save()
-    p.translate(56, 134)
-    p.rotate(angle)
-    path = QPainterPath()
-    path.addEllipse(QRectF(-52, -17, 56, 34))
-    p.setClipPath(path)
-    p.fillPath(path, TAN_LIGHT)
-    p.setBrush(BROWN)
-    for x in (-18, -34):
-        p.drawRect(QRectF(x, -20, 9, 40))
-    p.setBrush(WHITE)
-    p.drawRect(QRectF(-56, -20, 12, 40))
-    p.restore()
 
 
 def _leg(p, x, top, lift, outfit):
@@ -164,6 +154,159 @@ def _arm(p, sx, sy, angle, pads=False, outfit="classic"):
 
 
 # ---------------------------------------------------------------- одежда на теле
+OUTFITS = {
+    "classic": ("Оранжевое кимоно", "#f2b45a", "#d8913a", "#ffffff"),
+    "fur": ("Без одежды",),
+    "maid": ("Костюм горничной",),
+    "underwear": ("Трусы и чулки",),
+    "pajama": ("Пижама",),
+    "hoodie": ("Худи и джинсы",),
+    "mage": ("Звёздный маг", "#6553b0", "#382965", "#ffda78"),
+    "sailor": ("Морячок", "#f9f8ed", "#244887", "#ed4c54"),
+    "forest": ("Лесной эльф", "#449573", "#185955", "#c9eb79"),
+    "royal": ("Маленький принц", "#bc394f", "#782747", "#ffcf59"),
+    "chef": ("Шеф-повар", "#fff7e6", "#d4c4b7", "#c93539"),
+    "winter": ("Зимняя прогулка", "#3b96bb", "#205073", "#ff6851"),
+    "gent": ("Джентльмен", "#38465d", "#192338", "#49d6c5"),
+    "berry": ("Клубничка", "#ec5266", "#aa284d", "#82bc50"),
+}
+
+
+def _patch(p, color, *points):
+    shape = QPainterPath(QPointF(*points[0]))
+    for pt in points[1:]:
+        shape.lineTo(*pt)
+    shape.closeSubpath()
+    p.fillPath(shape, color)
+
+
+def _band(p, color, x, y, w, h, r=2):
+    p.setBrush(color)
+    p.drawRoundedRect(QRectF(x, y, w, h), r, r)
+
+
+def _star(p, x, y, size, color):
+    _patch(p, color, *((x + math.sin(i * math.pi / 5) * size * (0.48 if i % 2 else 1),
+                        y - math.cos(i * math.pi / 5) * size * (0.48 if i % 2 else 1))
+                       for i in range(10)))
+
+
+def _outfit(p, key, cloth, dark, trim):
+    _band(p, dark, 57, 85, 26, 12, 4)
+    _band(p, dark, 47, 92, 46, 43, 13)
+    _band(p, cloth, 47, 92, 46, 39, 12)
+    if key in ("sailor", "gent", "chef"):
+        if key == "gent":
+            _patch(p, WHITE, (56, 93), (84, 93), (70, 124))
+            for side in (-1, 1):
+                _patch(p, dark, (70+side*14, 93), (70+side*16, 105),
+                       (70+side*10, 106), (70+side*13, 111), (70, 124))
+        elif key == "sailor":
+            for y in (118, 125):
+                _band(p, dark, 52, y, 36, 3)
+            _patch(p, dark, (49, 95), (91, 95), (70, 115))
+            _patch(p, WHITE, (57, 95), (83, 95), (70, 107))
+            _patch(p, trim, (70, 107), (75, 120), (70, 117), (65, 120))
+        else:
+            for x in (64, 76):
+                for y in (114, 122):
+                    _ell(p, x, y, 2, 2, COLLAR)
+        for side in (-1, 1):
+            _ell(p, 70+side*6, 104, 7, 4.5, trim, -side*20)
+        _ell(p, 70, 104, 4, 4, dark)
+    elif key == "winter":
+        for y in (114, 123):
+            _band(p, dark, 53, y, 34, 2)
+        _band(p, WHITE, 69, 102, 2, 29)
+        _band(p, trim, 75, 98, 10, 29, 4)
+        _band(p, WHITE, 75, 118, 10, 3)
+        _band(p, trim, 45, 90, 50, 16, 8)
+        for x in (56, 68, 80):
+            _band(p, WHITE, x, 91, 4, 14)
+    elif key == "berry":
+        for x in (58, 70, 82):
+            for y in (111, 123):
+                _ell(p, x, y, 1.6, 2.5, TAN_LIGHT, 18)
+        for x in range(-2, 3):
+            _ell(p, 70+x*8, 97, 5, 10, trim, -x*24)
+    else:
+        _patch(p, dark, (50, 94), (90, 94), (70, 124))
+        _band(p, trim, 51, 121, 38, 4)
+        if key == "royal":
+            for x in range(50, 91, 8):
+                _ell(p, x, 101-abs(70-x)*0.3, 6, 6, WHITE)
+            _ell(p, 70, 105, 6, 7, trim)
+            _ell(p, 70, 105, 3, 4, EYE)
+        elif key == "forest":
+            _patch(p, BROWN, (83, 94), (89, 99), (56, 131), (51, 125))
+            _ell(p, 70, 104, 5, 10, trim, 42)
+        else:
+            _star(p, 70, 106, 10, trim)
+            for x in (57, 83):
+                _star(p, x, 115, 4, trim)
+
+
+def _hat(p, key, cloth, dark, trim):
+    if key == "mage":
+        _patch(p, cloth, (-24,-24), (-9,-45), (13,-49), (23,-39), (11,-41), (23,-24))
+        _ell(p, 0,-24, 34,6, dark)
+        _band(p, trim, -22,-31,44,4)
+        _star(p, -4,-39,7,trim)
+        _star(p, 23,-37,5,trim)
+    elif key == "sailor":
+        _ell(p, 0,-34,24,11,dark)
+        _ell(p, 0,-36,24,10,cloth)
+        _band(p, dark,-21,-32,42,9,4)
+        _ell(p, 0,-46,5,3,trim)
+        _star(p, 0,-28,6,TAN)
+    elif key == "forest":
+        _patch(p, cloth, (-28,-24), (-16,-39), (5,-45), (29,-31), (24,-23))
+        _ell(p, 0,-25,29,5,dark,-5)
+        _ell(p, 18,-39,6,15,trim,47)
+        _ell(p, 13,-34,2,10,WHITE,47)
+        _ell(p, 10,-28,4,4,TAN)
+    elif key == "royal":
+        _patch(p, trim, (-17,-28), (-21,-44), (-9,-37), (0,-48), (9,-37), (21,-44), (17,-28))
+        for x,y in ((-21,-44),(0,-48),(21,-44)):
+            _ell(p,x,y,2.7,2.7,trim)
+        _band(p, BROWN,-18,-31,36,5)
+        _band(p, trim,-18,-32,36,4)
+        _patch(p, cloth, (0,-42),(5,-37),(0,-32),(-5,-37))
+    elif key == "chef":
+        _band(p, dark,-21,-41,42,18,4)
+        _band(p, cloth,-21,-41,42,16,4)
+        for x in (-16,0,16):
+            _ell(p,x,-37 if x else -41,12,9,dark)
+            _ell(p,x,-39 if x else -42,12,9,cloth)
+        _band(p, trim,-21,-29,42,3)
+    elif key in ("winter","berry"):
+        _ell(p,0,-31,24,12,cloth)
+        _band(p,dark,-27,-29,54,10,5)
+        if key == "winter":
+            _ell(p,0,-44,7,7,WHITE)
+            _band(p,trim,-25,-35,50,5)
+            for x in range(-20,21,8):
+                _band(p,cloth,x,-28,3,8)
+        else:
+            for x in (-1,0,1):
+                _ell(p,x*7,-43,4,8,trim,x*61)
+            for x in range(-16,17,8):
+                _ell(p,x,-34+(x%16==0)*3,1.6,2.4,TAN_LIGHT,18)
+    elif key == "gent":
+        _band(p, dark,-18,-49,36,25,5)
+        _band(p, cloth,-15,-47,8,20,4)
+        _band(p, trim,-18,-35,36,6)
+        _ell(p,0,-26,28,5,dark)
+        p.save()
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(trim, 2))
+        p.drawEllipse(QPointF(13,2),10,10)
+        p.drawLine(QPointF(22,6), QPointF(27,18))
+        p.restore()
+
+
+
+
 def _kimono(p):
     top = QPainterPath()
     top.addRoundedRect(QRectF(47, 93, 46, 24), 10, 10)
@@ -292,11 +435,16 @@ def _body(p, outfit):
     p.drawEllipse(QRectF(48, 94, 44, 46))
     p.setBrush(WHITE)
     p.drawEllipse(QRectF(58, 114, 24, 24))          # белое пузико
-    BODY_OUTFITS.get(outfit, _kimono)(p)
+    if outfit == "fur":
+        return
+    if outfit in BODY_OUTFITS:
+        BODY_OUTFITS[outfit](p)
+    else:
+        _outfit(p, outfit, *map(QColor, OUTFITS[outfit][1:]))
 
 
 # ---------------------------------------------------------------- голова
-def _hat(p, outfit, t):
+def _classic_hat(p, outfit, t):
     if outfit == "maid":                            # кружевной ободок
         p.setPen(QPen(QColor("#cfc8d6"), 1))
         p.setBrush(WHITE)
@@ -428,6 +576,9 @@ def _head(p, t, state, blink, outfit):
     bang.quadTo(16, -7, 21, -19)
     bang.closeSubpath()
     p.fillPath(bang, WHITE)
+    if outfit != "fur" and outfit not in BODY_OUTFITS:
+        _hat(p, outfit, *map(QColor, OUTFITS[outfit][1:]))
+        return
     if outfit != "pajama":                         # хохолок (под колпаком его не видно)
         sway = math.sin(t * (9 if held else 3)) * (4 if held else 2)
         p.setPen(QPen(WHITE, 3.2, Qt.SolidLine, Qt.RoundCap))
@@ -436,13 +587,15 @@ def _head(p, t, state, blink, outfit):
         ah.quadTo(-6 + sway, -50, 7 + sway, -50)
         p.drawPath(ah)
         p.setPen(Qt.NoPen)
-    _hat(p, outfit, t)
+    _classic_hat(p, outfit, t)
 
 
 # ---------------------------------------------------------------- весь тануки
 def draw_tanuki(p: QPainter, t: float, state: str, blink: bool = False,
                 outfit: str = "classic", sway: float = 0.0):
     """Рисует чиби-тануки в координатах 140x170. sway — раскачивание, когда его держат."""
+    if outfit not in OUTFITS:
+        outfit = "classic"
     walk = state == "walk"
     seated = state in ("sit", "sleep")
     happy = state == "happy"
@@ -534,7 +687,7 @@ def load_sprites(outfit: str = "classic") -> dict:
     """Картинки состояний: сначала sprites/<одежда>/, потом sprites/."""
     sprites = {}
     dirs = [d for d in (SPRITES_DIR / outfit, SPRITES_DIR) if d.is_dir()]
-    for st in STATES:
+    for st in (*STATES, "held", "fall"):
         for d in dirs:
             found = False
             for ext in (".gif", ".png", ".webp"):
@@ -558,16 +711,16 @@ def load_sprites(outfit: str = "classic") -> dict:
     return sprites
 
 
-def tanuki_icon() -> QIcon:
+def tanuki_icon(outfit="classic") -> QIcon:
     for ext in (".png", ".webp", ".gif"):
         f = SPRITES_DIR / f"idle{ext}"
-        if f.exists():
+        if outfit == "classic" and f.exists():
             return QIcon(str(f))
     pix = QPixmap(W, H)
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
-    draw_tanuki(p, 0.0, "idle")
+    draw_tanuki(p, 0.0, "idle", outfit=outfit)
     p.end()
     return QIcon(pix)
 
@@ -585,13 +738,16 @@ class Bubble(QWidget):
         self.lbl = QLabel()
         self.lbl.setWordWrap(True)
         self.lbl.setMaximumWidth(280)
-        self.lbl.setStyleSheet(
-            "QLabel{background:#fffaf0;color:#3a2a22;border:2px solid #e9b87c;"
-            "border-radius:14px;padding:8px 12px;font-size:13px;}")
+        self.apply_theme()
         lay.addWidget(self.lbl)
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.hide)
+
+    def apply_theme(self):
+        self.lbl.setStyleSheet(ap.style(
+            "QLabel{background:#2b2420;color:#f3e6cc;border:2px solid #e9b87c;"
+            "border-radius:14px;padding:8px 12px;font-size:13px;}"))
 
     def show_text(self, text: str, ms: int = 4000):
         self.lbl.setText(text)
@@ -662,7 +818,7 @@ class PetWidget(QWidget):
             self.outfit = outfit
             self.sprites = load_sprites(outfit)
             if changed:
-                QTimer.singleShot(2700, lambda: self.say(random.choice(DRESS_LINES), 3500))
+                QTimer.singleShot(2700, lambda: self.say(ap.tr(random.choice(DRESS_LINES)), 3500))
 
     def say(self, text: str, ms: int = 4000):
         self.bubble.show_text(text, ms)
@@ -673,7 +829,7 @@ class PetWidget(QWidget):
 
     def pat(self):
         self.set_state("happy")
-        self.say(random.choice(PAT_LINES), 2500)
+        self.say(ap.tr(random.choice(PAT_LINES)), 2500)
 
     def toggle_sleep(self):
         self.set_state("idle" if self.state == "sleep" else "sleep")
@@ -705,7 +861,7 @@ class PetWidget(QWidget):
             self.dir *= -1
         self.set_state(st)
         if self.cfg["pet_chatter"] and st != "sleep" and random.random() < 0.07 and not self.bubble.isVisible():
-            self.say(random.choice(IDLE_LINES), 3000)
+            self.say(ap.tr(random.choice(IDLE_LINES)), 3000)
 
     def screen_geo(self):
         scr = QGuiApplication.screenAt(self.geometry().center()) or QGuiApplication.primaryScreen()
@@ -734,7 +890,7 @@ class PetWidget(QWidget):
                     self.falling = False
                     self.set_state("idle")
                     if floor - self.fall_from > 120 and random.random() < 0.6:
-                        self.say(random.choice(LAND_LINES), 2500)
+                        self.say(ap.tr(random.choice(LAND_LINES)), 2500)
                 self.fy, self.vy = float(floor), 0.0
                 if self.busy is None:
                     self.state_left -= dt
@@ -873,7 +1029,7 @@ class PetWidget(QWidget):
             if self.state == "sleep":
                 self.set_state("idle")
             if random.random() < 0.7:
-                self.say(random.choice(HELD_LINES), 2500)
+                self.say(ap.tr(random.choice(HELD_LINES)), 2500)
         if self.moved:
             dx = gp.x() - self.last_mx
             self.last_mx = gp.x()
