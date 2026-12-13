@@ -19,7 +19,7 @@ import appearance as ap
 from pet import tanuki_icon
 from ui import STYLE
 
-VERSION = "1.2"
+VERSION = "1.1"
 REPO = "lolpook111-prog/Flint-Furry-Ai-Pet"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES = f"https://github.com/{REPO}/releases"
